@@ -1,0 +1,6 @@
+# Ignore sensitive files
+config.json
+*.token
+*.key
+*.pem
+.env
