@@ -1,79 +1,112 @@
 # OpenClaw Migration Skill
 
-Migrate OpenClaw from one host to another via SSH. Automatically syncs all configurations, skills, memory, tokens, and services.
+Migrate OpenClaw from one host to another via SSH.
 
-## Features
+## Skill Metadata
 
-- **SSH-based migration** - Connect to new host via SSH
-- **Auto-install** - Installs OpenClaw if not present
-- **Full sync** - Config, skills, memory, tokens, cron jobs
-- **Environment variables** - Syncs all relevant env vars
-- **One-command** - `openclaw-migrate migrate`
+- **Name**: openclaw-migrate
+- **Type**: OpenClaw Skill
+- **Purpose**: Migrate all OpenClaw config, skills, memory, tokens to new host
 
-## Quick Start
+## Setup Commands
+
+### Prerequisites
+
+1. SSH access to new host
+2. SSH key (recommended for automation)
+3. NPM installed on new host
+
+### Configuration
 
 ```bash
 # Configure migration target
 openclaw-migrate setup
 
-# Run migration
-openclaw-migrate migrate
-
-# Check status
-openclaw-migrate test
+# It will ask for:
+# - New host IP/hostname (e.g., 192.168.1.50)
+# - SSH user (e.g., crix)
+# - SSH key path (optional, Enter for default)
 ```
 
-## Setup
+## Usage Commands
+
+### Main Migration
 
 ```bash
-# Configure with interactive prompts
-openclaw-migrate setup
+# Start migration (one command!)
+openclaw-migrate migrate
+```
 
-# It will ask for:
-# - New host IP/hostname
-# - SSH user
-# - SSH key path (optional)
+### Other Commands
+
+```bash
+# Test SSH connection
+openclaw-migrate test
+
+# Show current configuration
+openclaw-migrate status
+
+# Reconfigure target
+openclaw-migrate setup
 ```
 
 ## What Gets Synced
 
-- `~/.openclaw/` - Workspace (skills, memory, config)
-- `~/.config/openclaw/` - OpenClaw config
-- Environment variables (tokens, API keys)
-- Cron jobs
-- NPM global packages (openclaw)
+### Files & Directories
 
-## Usage
+| Source | Destination |
+|--------|-------------|
+| `~/.openclaw/` | `~/.openclaw/` (skills, memory, config) |
+| `~/.config/openclaw/` | `~/.config/openclaw/` |
+| OpenClaw npm package | Reinstalled if missing |
 
-| Command | Description |
-|---------|-------------|
-| `openclaw-migrate setup` | Configure target host |
-| `openclaw-migrate migrate` | Start migration |
-| `openclaw-migrate status` | Show configuration |
-| `openclaw-migrate test` | Test SSH connection |
+### Environment Variables
 
-## Requirements
+| Variable | Description |
+|----------|-------------|
+| `HA_URL` | Home Assistant URL |
+| `HA_TOKEN` | Home Assistant token |
+| `GITHUB_TOKEN` | GitHub API token |
+| `BRAVE_API_KEY` | Brave Search API |
+| `GOOGLE_API_KEY` | Google API key |
+| Any `HA_*` vars | All HA related vars |
 
-- SSH access to new host
-- SSH key (recommended for automation)
-- NPM on new host (for OpenClaw installation)
+### System Data
 
-## Example
+- Cron jobs (via crontab)
+- OpenClaw gateway configuration
 
-```bash
-# First time setup
-$ openclaw-migrate setup
-New host IP/hostname: 192.168.1.50
-SSH user: crix
-SSH key path: ~/.ssh/id_rsa
+## Migration Flow
 
-# Run migration
-$ openclaw-migrate migrate
-
-# Test connection
-$ openclaw-migrate test
+```
+1. setup → Configure target host
+2. test → Verify SSH connection
+3. migrate → Full sync and start
+   ├─ Check/Install OpenClaw
+   ├─ Sync workspace (~/.openclaw/)
+   ├─ Sync config
+   ├─ Sync environment variables
+   ├─ Sync cron jobs
+   └─ Start gateway on new host
 ```
 
-## Configuration
+## Error Handling
 
-Saved to `config.json` in the skill folder.
+- SSH connection failed: Show retry option
+- OpenClaw not on remote: Offer to install
+- Sync failed: Report which files failed
+- Config missing: Prompt for setup
+
+## Related Skills
+
+- skillstore (search/install skills)
+
+## Files
+
+```
+openclaw-migrate/
+├── SKILL.md       # This file
+├── README.md      # User docs
+├── main.js        # Migration CLI
+└── config.json    # Saved target config
+```
